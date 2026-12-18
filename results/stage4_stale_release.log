@@ -1,0 +1,2 @@
+stage4 stats: parse_calls=9 stale_rejections=7
+stage4 stale-handle tests: all passed (0 sanitizer errors)

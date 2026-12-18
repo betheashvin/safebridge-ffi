@@ -1,0 +1,63 @@
+=== stage2 bug repro [a]: use-after-free: C++ frees buffer while Rust holds a borrowed view ===
+obtained borrowed view: len=3
+using stale view (Rust will read the freed buffer)...
+=================================================================
+==762==ERROR: AddressSanitizer: heap-use-after-free on address 0x504000000010 at pc 0x58faafdf9644 bp 0x7ffcd2098d80 sp 0x7ffcd2098d70
+READ of size 1 at 0x504000000010 thread T0
+    #0 0x58faafdf9643 in sb_view_checksum (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x4b643) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+    #1 0x58faafdf7045 in repro_a stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:61
+    #2 0x58faafdf7045 in main stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:155
+    #3 0x72a9bba2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #4 0x72a9bba2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #5 0x58faafdf69b4 in _start (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x489b4) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+
+0x504000000010 is located 0 bytes inside of 47-byte region [0x504000000010,0x50400000003f)
+freed by thread T0 here:
+    #0 0x72a9bcafc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #1 0x58faafdf6e9c in repro_a stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:51
+    #2 0x58faafdf6e9c in main stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:155
+    #3 0x72a9bba2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #4 0x72a9bba2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #5 0x58faafdf69b4 in _start (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x489b4) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+
+previously allocated by thread T0 here:
+    #0 0x72a9bcafd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x58faafdf6dce in repro_a stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:35
+    #2 0x58faafdf6dce in main stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:155
+    #3 0x72a9bba2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #4 0x72a9bba2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #5 0x58faafdf69b4 in _start (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x489b4) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+
+SUMMARY: AddressSanitizer: heap-use-after-free (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x4b643) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef) in sb_view_checksum
+Shadow bytes around the buggy address:
+  0x503ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x503ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x503ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x503fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x503fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x504000000000: fa fa[fd]fd fd fd fd fd fa fa 00 00 00 00 00 07
+  0x504000000080: fa fa fd fd fd fd fd fa fa fa fa fa fa fa fa fa
+  0x504000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x504000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x504000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x504000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==762==ABORTING

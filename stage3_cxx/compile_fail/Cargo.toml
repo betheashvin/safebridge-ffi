@@ -1,0 +1,14 @@
+[package]
+name = "cxx_compile_fail"
+version = "0.1.0"
+edition = "2021"
+description = "Intentionally does NOT compile: shows the cxx bridge rejecting a borrowed slice in a shared struct."
+
+[workspace]
+# Excluded from the parent workspace on purpose: this crate must never build.
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+cxx = "1.0"

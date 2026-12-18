@@ -1,0 +1,19 @@
+[package]
+name = "safebridge_stage2"
+version = "0.1.0"
+edition = "2021"
+description = "Stage 2: raw extern \"C\" FFI staticlib around rust_core."
+
+[lib]
+name = "safebridge_stage2"
+crate-type = ["staticlib"]
+
+[dependencies]
+rust_core = { path = "../rust_core" }
+
+[profile.release]
+panic = "unwind"
+
+[profile.release-abort]
+inherits = "release"
+panic = "abort"

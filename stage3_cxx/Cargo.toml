@@ -1,0 +1,16 @@
+[package]
+name = "safebridge_stage3"
+version = "0.1.0"
+edition = "2021"
+description = "Stage 3: safe FFI migration using the cxx crate."
+
+[lib]
+name = "safebridge_stage3"
+crate-type = ["staticlib"]
+
+[dependencies]
+cxx = "1.0"
+rust_core = { path = "../rust_core" }
+
+[build-dependencies]
+cxx-build = "1.0"

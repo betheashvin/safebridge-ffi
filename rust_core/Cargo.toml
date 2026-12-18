@@ -1,0 +1,10 @@
+[package]
+name = "rust_core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure safe-Rust implementation of the safebridge-ffi parsing contract (no unsafe, no FFI)."
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]

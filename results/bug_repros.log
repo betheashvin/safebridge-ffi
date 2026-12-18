@@ -1,0 +1,16 @@
+== stage2 bug repros (ASan+UBSan) ==
+--- repro a: exit=1 (expected: nonzero (ASan)) ---
+VERIFIED: ==762==ERROR: AddressSanitizer: heap-use-after-free on address 0x504000000010 at pc 0x58faafdf9644 bp 0x7ffcd2098d80 sp 0x7ffcd2098d70
+
+--- repro b: exit=1 (expected: nonzero (ASan)) ---
+VERIFIED: ==769==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50400000003b at pc 0x5a29e67d3644 bp 0x7ffd768985a0 sp 0x7ffd76898590
+
+--- repro c: exit=1 (expected: nonzero (ASan)) ---
+VERIFIED: ==776==ERROR: AddressSanitizer: attempting double-free on 0x510000000040 in thread T0:
+
+--- repro d-abort: exit=134 (expected: 134 SIGABRT) ---
+VERIFIED: panic in a function that cannot unwind
+
+--- repro d-catch: exit=0 (expected: 0) ---
+VERIFIED: sb_repro_panic_contained() returned 9 (expected 9 = SB_PARSE_INTERNAL_PANIC)
+

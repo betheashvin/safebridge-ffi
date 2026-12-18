@@ -1,0 +1,33 @@
+=== stage2 bug repro [d-abort]: panic escaping extern "C" without catch_unwind -> abort ===
+calling sb_repro_panic_uncontained()...
+
+thread '<unnamed>' (783) panicked at stage2_naive_ffi/src/lib.rs:288:5:
+safebridge: intentional panic in extern "C" function without catch_unwind
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (783) panicked at /home/ashvin/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panicking.rs:226:5:
+panic in a function that cannot unwind
+stack backtrace:
+   0:     0x5a2cc3507ee0 - <<std[38e458652601a78e]::sys::backtrace::BacktraceLock>::print::DisplayBacktrace as core[715f8f48f84e6ba7]::fmt::Display>::fmt
+   1:     0x5a2cc357cfe7 - core[715f8f48f84e6ba7]::fmt::write
+   2:     0x5a2cc34cc266 - core[715f8f48f84e6ba7]::io::write::default_write_fmt::<std[38e458652601a78e]::sys::stdio::unix::Stderr>
+   3:     0x5a2cc34fbc86 - <std[38e458652601a78e]::sys::backtrace::BacktraceLock>::print
+   4:     0x5a2cc352add9 - std[38e458652601a78e]::panicking::default_hook::{closure#0}
+   5:     0x5a2cc352da0d - std[38e458652601a78e]::panicking::default_hook
+   6:     0x5a2cc352e398 - std[38e458652601a78e]::panicking::panic_with_hook
+   7:     0x5a2cc34fb241 - std[38e458652601a78e]::panicking::panic_handler::{closure#0}
+   8:     0x5a2cc34fab31 - std[38e458652601a78e]::sys::backtrace::__rust_end_short_backtrace::<std[38e458652601a78e]::panicking::panic_handler::{closure#0}, !>
+   9:     0x5a2cc352b871 - __rustc[715f8f48f84e6ba7]::rust_begin_unwind
+  10:     0x5a2cc3482a3c - core[715f8f48f84e6ba7]::panicking::panic_nounwind_fmt
+  11:     0x5a2cc34826d9 - core[715f8f48f84e6ba7]::panicking::panic_nounwind
+  12:     0x5a2cc3482d7b - core[715f8f48f84e6ba7]::panicking::panic_cannot_unwind
+  13:     0x5a2cc347956c - sb_repro_panic_uncontained
+  14:     0x5a2cc34873e8 - repro_d_abort
+                               at /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:122:41
+  15:     0x5a2cc34873e8 - main
+                               at /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:158:59
+  16:     0x7da91062a1ca - <unknown>
+  17:     0x7da91062a28b - __libc_start_main
+  18:     0x5a2cc34869b5 - _start
+  19:                0x0 - <unknown>
+thread caused non-unwinding panic. aborting.

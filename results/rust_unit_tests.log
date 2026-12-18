@@ -1,0 +1,49 @@
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/stage2_naive_ffi/Cargo.toml
+workspace: /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.39s
+     Running unittests src/lib.rs (build/target-tests/debug/build/rust_core/c7608f31d1d4d2a2/out/rust_core-c7608f31d1d4d2a2)
+
+running 5 tests
+test tests::errors ... ok
+test tests::query_decode_in_place ... ok
+test tests::finds_in_header_region ... ok
+test tests::limits ... ok
+test tests::simple_request ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (build/target-tests/debug/build/safebridge_stage2/061f32382cb2a557/out/safebridge_stage2-061f32382cb2a557)
+
+running 6 tests
+test tests::fields_alloc_and_free ... ok
+test tests::slice_view_and_checksum ... ok
+test tests::contained_panic_returns_code ... ok
+test tests::parse_and_free_roundtrip ... ok
+test tests::ub_over_read_via_oversized_len ... ignored, intentional UB: length larger than the allocation
+test tests::ub_use_after_free_after_drop ... ignored, intentional UB: use-after-free through SbBorrowedView
+
+test result: ok. 4 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (build/target-tests/debug/build/safebridge_stage3/4d2f862b281a2b8d/out/safebridge_stage3-4d2f862b281a2b8d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (build/target-tests/debug/build/safebridge_stage4/c3ae6e5f07baf6ea/out/safebridge_stage4-c3ae6e5f07baf6ea)
+
+running 4 tests
+test tests::oversized_len_is_rejected ... ok
+test tests::realloc_invalidates_old_handle ... ok
+test tests::stale_after_invalidate ... ok
+test tests::slot_exhaustion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rust_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

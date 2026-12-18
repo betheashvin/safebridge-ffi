@@ -1,0 +1,27 @@
+=== stage2 bug repro [c]: ownership ambiguity: Rust frees its Box, C++ frees the same pointer ===
+Rust allocated fields ptr=0x510000000040 count=8
+Rust side freed; C++ now frees its copy with std::free...
+=================================================================
+==776==ERROR: AddressSanitizer: attempting double-free on 0x510000000040 in thread T0:
+    #0 0x7387752fc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #1 0x5c778fc50367 in repro_c stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:112
+    #2 0x5c778fc50367 in main stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:157
+    #3 0x73877422a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #4 0x73877422a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #5 0x5c778fc4f9b4 in _start (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x489b4) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+
+0x510000000040 is located 0 bytes inside of 192-byte region [0x510000000040,0x510000000100)
+freed by thread T0 here:
+    #0 0x7387752fc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #1 0x5c778fc511bf in sb_owned_fields_free (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x4a1bf) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+    #2 0x73877422a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #3 0x73877422a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #4 0x5c778fc4f9b4 in _start (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x489b4) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+
+previously allocated by thread T0 here:
+    #0 0x7387752fd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x5c778fc581a0 in _RNvCs9JtXQewxS0l_7___rustc11___rdl_alloc (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x511a0) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+    #2 0x5c778fc50c17 in sb_fields_alloc (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x49c17) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+
+SUMMARY: AddressSanitizer: double-free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52 in free
+==776==ABORTING

@@ -1,0 +1,3 @@
+# command: ./build/bin-debug/fuzz_target 500000 20261217
+fuzz: iterations=500000 seed=20261217 bytes=222866111 ok=336071 err=163929 mismatches=0 corpus=1024
+wall_s=20.61 maxrss_kb=469260 exit=0

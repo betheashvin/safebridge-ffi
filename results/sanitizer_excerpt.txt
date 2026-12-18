@@ -1,0 +1,22 @@
+## Stage 2(a) use-after-free: ASan excerpt (from build/bin-debug/stage2_bug_repros a)
+=== stage2 bug repro [a]: use-after-free: C++ frees buffer while Rust holds a borrowed view ===
+obtained borrowed view: len=3
+using stale view (Rust will read the freed buffer)...
+=================================================================
+==762==ERROR: AddressSanitizer: heap-use-after-free on address 0x504000000010 at pc 0x58faafdf9644 bp 0x7ffcd2098d80 sp 0x7ffcd2098d70
+READ of size 1 at 0x504000000010 thread T0
+    #0 0x58faafdf9643 in sb_view_checksum (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x4b643) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+    #1 0x58faafdf7045 in repro_a stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:61
+    #2 0x58faafdf7045 in main stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp:155
+    #3 0x72a9bba2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #4 0x72a9bba2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 328820b908de8ea1ef79afa8995e302e819163d7)
+    #5 0x58faafdf69b4 in _start (/mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/bin-debug/stage2_bug_repros+0x489b4) (BuildId: 27ddf67153729a18cc0105aa12a282ab7654e0ef)
+
+0x504000000010 is located 0 bytes inside of 47-byte region [0x504000000010,0x50400000003f)
+freed by thread T0 here:
+    #0 0x72a9bcafc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+
+## Stage 4: same scenario, clean rejection under ASan+UBSan
+(from build/bin-debug/stage4_stale_test)
+stage4 stats: parse_calls=9 stale_rejections=7
+stage4 stale-handle tests: all passed (0 sanitizer errors)

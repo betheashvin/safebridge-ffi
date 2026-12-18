@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = [
+    "rust_core",
+    "stage2_naive_ffi",
+    "stage3_cxx",
+    "stage4_temporal_guard",
+]
+exclude = ["stage3_cxx/compile_fail"]
+
+[profile.release]
+panic = "unwind"

@@ -1,0 +1,17 @@
+# command: ./build/bin-release/bench all 100000
+# host_cpu=Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz
+RESULT stage=stage1 size=small wire_bytes=112 iters=100000 timer_ov_ns=20 p50_ns=409 p99_ns=843 mean_ns=473.4 total_s=0.052058 ops_per_sec=1920920.8 peak_rss_kb=4352 alloc_calls=700000 alloc_bytes=54400000 sink=612000
+RESULT stage=stage1 size=medium wire_bytes=1467 iters=100000 timer_ov_ns=17 p50_ns=3544 p99_ns=7984 mean_ns=3945.0 total_s=0.399074 ops_per_sec=250579.9 peak_rss_kb=4480 alloc_calls=1400000 alloc_bytes=612000000 sink=4590000
+RESULT stage=stage1 size=large wire_bytes=10271 iters=100000 timer_ov_ns=20 p50_ns=22527 p99_ns=73441 mean_ns=28474.9 total_s=2.852500 ops_per_sec=35057.0 peak_rss_kb=4480 alloc_calls=2000000 alloc_bytes=6470400000 sink=57732000
+RESULT stage=stage2 size=small wire_bytes=112 iters=100000 timer_ov_ns=17 p50_ns=453 p99_ns=851 mean_ns=507.4 total_s=0.054288 ops_per_sec=1842019.6 peak_rss_kb=4352 alloc_calls=600000 alloc_bytes=48000000 sink=612000
+RESULT stage=stage2 size=medium wire_bytes=1467 iters=100000 timer_ov_ns=17 p50_ns=3839 p99_ns=7639 mean_ns=4285.5 total_s=0.432217 ops_per_sec=231365.1 peak_rss_kb=4608 alloc_calls=1200000 alloc_bytes=504000000 sink=4590000
+RESULT stage=stage2 size=large wire_bytes=10271 iters=100000 timer_ov_ns=17 p50_ns=34440 p99_ns=147967 mean_ns=45025.5 total_s=4.507723 ops_per_sec=22184.1 peak_rss_kb=4608 alloc_calls=1800000 alloc_bytes=5769600000 sink=57732000
+RESULT stage=stage3 size=small wire_bytes=112 iters=100000 timer_ov_ns=17 p50_ns=512 p99_ns=1087 mean_ns=570.6 total_s=0.060906 ops_per_sec=1641875.6 peak_rss_kb=4480 alloc_calls=600000 alloc_bytes=48000000 sink=612000
+RESULT stage=stage3 size=medium wire_bytes=1467 iters=100000 timer_ov_ns=17 p50_ns=3943 p99_ns=9621 mean_ns=5655.9 total_s=0.569706 ops_per_sec=175529.2 peak_rss_kb=4736 alloc_calls=1200000 alloc_bytes=504000000 sink=4590000
+RESULT stage=stage3 size=large wire_bytes=10271 iters=100000 timer_ov_ns=24 p50_ns=34312 p99_ns=126384 mean_ns=43607.6 total_s=4.365853 ops_per_sec=22905.0 peak_rss_kb=4736 alloc_calls=1800000 alloc_bytes=5769600000 sink=57732000
+RESULT stage=stage4 size=small wire_bytes=112 iters=100000 timer_ov_ns=17 p50_ns=503 p99_ns=936 mean_ns=604.4 total_s=0.064361 ops_per_sec=1553724.2 peak_rss_kb=4608 alloc_calls=600000 alloc_bytes=48000000 sink=612000
+RESULT stage=stage4 size=medium wire_bytes=1467 iters=100000 timer_ov_ns=18 p50_ns=3937 p99_ns=9490 mean_ns=4440.5 total_s=0.447846 ops_per_sec=223291.2 peak_rss_kb=4608 alloc_calls=1200000 alloc_bytes=504000000 sink=4590000
+RESULT stage=stage4 size=large wire_bytes=10271 iters=100000 timer_ov_ns=17 p50_ns=34383 p99_ns=134353 mean_ns=46436.2 total_s=4.648007 ops_per_sec=21514.6 peak_rss_kb=4608 alloc_calls=1800000 alloc_bytes=5769600000 sink=57732000
+RESULT stage=stage4_pooled size=small wire_bytes=112 iters=100000 timer_ov_ns=24 p50_ns=758 p99_ns=1105 mean_ns=847.3 total_s=0.090008 ops_per_sec=1111015.0 peak_rss_kb=4608 alloc_calls=400000 alloc_bytes=33600000 sink=612000
+RESULT stage=stage4_pooled size=medium wire_bytes=1467 iters=100000 timer_ov_ns=24 p50_ns=3593 p99_ns=8037 mean_ns=4168.8 total_s=0.421410 ops_per_sec=237298.5 peak_rss_kb=4736 alloc_calls=1000000 alloc_bytes=396000000 sink=4590000
+RESULT stage=stage4_pooled size=large wire_bytes=10271 iters=100000 timer_ov_ns=19 p50_ns=30538 p99_ns=113704 mean_ns=39683.8 total_s=3.973327 ops_per_sec=25167.8 peak_rss_kb=4608 alloc_calls=1600000 alloc_bytes=4411200000 sink=57732000

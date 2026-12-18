@@ -1,0 +1,35 @@
+# build artifacts
+build/
+target/
+**/target/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+
+# cxx-generated files if ever placed in-tree
+cxxbridge/
+
+# python
+__pycache__/
+*.pyc
+
+# editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# local run scripts and temp
+.wsl_run.sh
+*.log
+!results/*.log
+
+# claude harness local settings
+.claude/
+
+# libFuzzer working corpus (generated)
+fuzz_corpus/

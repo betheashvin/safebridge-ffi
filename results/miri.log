@@ -1,0 +1,54 @@
+=== miri: rust_core ===
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/stage2_naive_ffi/Cargo.toml
+workspace: /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/Cargo.toml
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.42s
+     Running unittests src/lib.rs (build/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/rust_core/3238173f8aedea68/out/rust_core-3238173f8aedea68)
+
+running 5 tests
+test tests::errors ... ok
+test tests::finds_in_header_region ... ok
+test tests::limits ... ok
+test tests::query_decode_in_place ... ok
+test tests::simple_request ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.13s
+
+   Doc-tests rust_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== miri: safebridge_stage2 ===
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/stage2_naive_ffi/Cargo.toml
+workspace: /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/Cargo.toml
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (build/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/safebridge_stage2/0dad1bcab3e097b0/out/safebridge_stage2-0dad1bcab3e097b0)
+
+running 6 tests
+test tests::contained_panic_returns_code ... ok
+test tests::fields_alloc_and_free ... ok
+test tests::parse_and_free_roundtrip ... ok
+test tests::slice_view_and_checksum ... ok
+test tests::ub_over_read_via_oversized_len ... ignored, intentional UB: length larger than the allocation
+test tests::ub_use_after_free_after_drop ... ignored, intentional UB: use-after-free through SbBorrowedView
+
+test result: ok. 4 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+=== miri: safebridge_stage4 ===
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/stage2_naive_ffi/Cargo.toml
+workspace: /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/Cargo.toml
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (build/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/safebridge_stage4/2981ef7b67462c3a/out/safebridge_stage4-2981ef7b67462c3a)
+
+running 4 tests
+test tests::oversized_len_is_rejected ... ok
+test tests::realloc_invalidates_old_handle ... ok
+test tests::slot_exhaustion ... ok
+test tests::stale_after_invalidate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.46s
+

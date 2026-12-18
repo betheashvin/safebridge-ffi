@@ -1,0 +1,7 @@
+=== stage2 bug repro [d-catch]: panic contained by catch_unwind -> error code returned ===
+calling sb_repro_panic_contained()...
+
+thread '<unnamed>' (791) panicked at stage2_naive_ffi/src/lib.rs:296:9:
+safebridge: intentional panic contained by catch_unwind
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+sb_repro_panic_contained() returned 9 (expected 9 = SB_PARSE_INTERNAL_PANIC)

@@ -1,0 +1,12 @@
+[package]
+name = "safebridge_stage4"
+version = "0.1.0"
+edition = "2021"
+description = "Stage 4: generation-tagged handle guard for temporal memory safety."
+
+[lib]
+name = "safebridge_stage4"
+crate-type = ["staticlib"]
+
+[dependencies]
+rust_core = { path = "../rust_core" }

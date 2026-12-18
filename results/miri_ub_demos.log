@@ -1,0 +1,70 @@
+=== miri --ignored: safebridge_stage2::ub_use_after_free_after_drop (expected to fail) ===
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/stage2_naive_ffi/Cargo.toml
+workspace: /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/Cargo.toml
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (build/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/safebridge_stage2/0dad1bcab3e097b0/out/safebridge_stage2-0dad1bcab3e097b0)
+
+running 1 test
+test tests::ub_use_after_free_after_drop ... error: Undefined Behavior: constructing invalid value of type &[u8]: encountered a dangling reference (use-after-free)
+   --> stage2_naive_ffi/src/lib.rs:229:17
+    |
+229 | ... = slice....len);
+    |       ^^^^^...^^^^^ Undefined Behavior occurred here
+    |
+    = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+    = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+    = note: this is on thread `tests::ub_use_a`
+    = note: stack backtrace:
+            0: sb_view_checksum
+                at stage2_naive_ffi/src/lib.rs:229:17: 229:52
+            1: tests::ub_use_after_free_after_drop
+                at stage2_naive_ffi/src/lib.rs:383:26: 383:49
+            2: tests::ub_use_after_free_after_drop::{closure#0}
+                at stage2_naive_ffi/src/lib.rs:371:38: 371:38
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
+error: test failed, to rerun pass `-p safebridge_stage2 --lib`
+
+Caused by:
+  process didn't exit successfully: `/home/ashvin/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/bin/cargo-miri runner /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/safebridge_stage2/0dad1bcab3e097b0/out/safebridge_stage2-0dad1bcab3e097b0 --ignored ub_use_after_free_after_drop` (exit status: 1)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+exit=1
+=== miri --ignored: safebridge_stage2::ub_over_read_via_oversized_len (expected to fail) ===
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/stage2_naive_ffi/Cargo.toml
+workspace: /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/Cargo.toml
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.31s
+     Running unittests src/lib.rs (build/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/safebridge_stage2/0dad1bcab3e097b0/out/safebridge_stage2-0dad1bcab3e097b0)
+
+running 1 test
+test tests::ub_over_read_via_oversized_len ... error: Undefined Behavior: constructing invalid value of type &[u8]: encountered a dangling reference (going beyond the bounds of its allocation)
+   --> stage2_naive_ffi/src/lib.rs:229:17
+    |
+229 | ... = slice....len);
+    |       ^^^^^...^^^^^ Undefined Behavior occurred here
+    |
+    = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+    = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+    = note: this is on thread `tests::ub_over_`
+    = note: stack backtrace:
+            0: sb_view_checksum
+                at stage2_naive_ffi/src/lib.rs:229:17: 229:52
+            1: tests::ub_over_read_via_oversized_len
+                at stage2_naive_ffi/src/lib.rs:399:26: 399:49
+            2: tests::ub_over_read_via_oversized_len::{closure#0}
+                at stage2_naive_ffi/src/lib.rs:388:40: 388:40
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
+error: test failed, to rerun pass `-p safebridge_stage2 --lib`
+
+Caused by:
+  process didn't exit successfully: `/home/ashvin/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/bin/cargo-miri runner /mnt/c/Users/ashvi/Desktop/Uni/safebridge-ffi/build/target-miri/miri/x86_64-unknown-linux-gnu/debug/build/safebridge_stage2/0dad1bcab3e097b0/out/safebridge_stage2-0dad1bcab3e097b0 --ignored ub_over_read_via_oversized_len` (exit status: 1)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+exit=1

@@ -1,0 +1,49 @@
+safebridge-ffi unsafe / boundary counts
+
+C++ side (headers + wrapper .cpp, tests and repros excluded)
+------------------------------------------------------------------------------
+unit                   files  total   code extern C blocks
+stage1_cpp                 3    499    428               0
+stage2_naive_ffi           2    130    103               1
+stage3_cxx                 1     51     40               0
+stage4_temporal_guard      2    146    107               1
+
+Rust side (src/lib.rs of each crate)
+------------------------------------------------------------------------------
+crate                   total   code  unsafe fn  unsafe lines  unsafe {}  extern C fns  cxx fns
+rust_core                 376    326          0             0          0             0        0
+stage2_naive_ffi          302    222          8             8          0             9        0
+stage3_cxx                115     81          0             0          0             0        3
+stage4_temporal_guard     392    307          7             9          2             7        0
+
+[stage2_naive_ffi] boundary functions:
+  extern "C"  sb_parse_in_place (stage2_naive_ffi/src/lib.rs:96)
+  extern "C"  sb_out_free (stage2_naive_ffi/src/lib.rs:160)
+  extern "C"  sb_slice_view (stage2_naive_ffi/src/lib.rs:181)
+  extern "C"  sb_view_equals (stage2_naive_ffi/src/lib.rs:203)
+  extern "C"  sb_view_checksum (stage2_naive_ffi/src/lib.rs:221)
+  extern "C"  sb_fields_alloc (stage2_naive_ffi/src/lib.rs:253)
+  extern "C"  sb_owned_fields_free (stage2_naive_ffi/src/lib.rs:274)
+  extern "C"  sb_repro_panic_uncontained (stage2_naive_ffi/src/lib.rs:287)
+  extern "C"  sb_repro_panic_contained (stage2_naive_ffi/src/lib.rs:294)
+[stage3_cxx] boundary functions:
+  cxx bridge  parse_request (stage3_cxx/src/lib.rs:54)
+  cxx bridge  checked_len (stage3_cxx/src/lib.rs:58)
+  cxx bridge  panic_uncontained (stage3_cxx/src/lib.rs:62)
+[stage4_temporal_guard] boundary functions:
+  extern "C"  sb4_stats (stage4_temporal_guard/src/lib.rs:151)
+  extern "C"  sb4_register (stage4_temporal_guard/src/lib.rs:165)
+  extern "C"  sb4_realloc (stage4_temporal_guard/src/lib.rs:188)
+  extern "C"  sb4_invalidate (stage4_temporal_guard/src/lib.rs:228)
+  extern "C"  sb4_handle_len (stage4_temporal_guard/src/lib.rs:246)
+  extern "C"  sb4_parse (stage4_temporal_guard/src/lib.rs:296)
+  extern "C"  sb4_out_free (stage4_temporal_guard/src/lib.rs:378)
+
+Notes:
+  * `unsafe lines` counts lines containing `unsafe fn` or `unsafe {`
+    (not the full body). `unsafe blocks` counts `unsafe {` occurrences.
+  * Stage 3 has zero `unsafe` in its own source: cxx generates the
+    boundary glue. The generated C++/Rust glue under target/cxxbridge is
+    not counted here.
+  * In-file `#[cfg(test)] mod tests` blocks, standalone test binaries,
+    and bug_repros are excluded from all counts.
