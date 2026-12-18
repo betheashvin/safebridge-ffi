@@ -95,7 +95,7 @@ int main() {
     CHECK(sb4_register(buf, len, len, &h) == 0);
 
     Sb4Handle bogus = h;
-    bogus.len = 4096;  // longer than the 35-byte buffer
+    bogus.len = 4096;  // longer than the 30-byte buffer
     Sb4Out out;
     CHECK(parse_ok(bogus, &out) == SB_PARSE_BAD_ARGUMENT);
 

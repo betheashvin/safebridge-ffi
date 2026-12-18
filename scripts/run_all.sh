@@ -86,7 +86,7 @@ run_expect_ok "parity tests (ASan+UBSan)" "$RES/parity_debug.log" ./build/bin-de
 echo "== stage2 bug repros (ASan+UBSan) ==" > "$RES/bug_repros.log"
 repro_ok=1
 run_repro() {  # run_repro <mode> <expect> <pattern>
-  local mode="$1" expect="$2" pattern="$3" out="$RES/bug_repro_$1.log"
+  local mode="$1" expect="$2" pattern="$3" out="$RES/bug_repro_${1//-/_}.log"
   ./build/bin-debug/stage2_bug_repros "$mode" > "$out" 2>&1
   local rc=$?
   echo "--- repro $mode: exit=$rc (expected: $expect) ---" | tee -a "$RES/bug_repros.log"

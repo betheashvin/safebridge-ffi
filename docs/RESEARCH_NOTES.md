@@ -8,7 +8,7 @@ them and links a staticlib. Rust's guarantees stop at that line. A raw pointer
 and a length cross from C++ into Rust, and if C++ passes a freed pointer or a
 length larger than the buffer, Rust will read whatever it was told is valid.
 
-Two things are being measured here.
+This repo measures two things:
 
 1. Incremental safe integration. A raw `extern "C"` boundary is easy to write
    and easy to get wrong. Typed bridges like `cxx` move part of the contract
@@ -36,7 +36,7 @@ output are identical across stages.
 | 1 `stage1_cpp` | C++17 | `char*`, `size_t`; result is pointers into the buffer |
 | 2 `stage2_naive_ffi` | Rust via raw C ABI | `(u8* buf, len)`; result is offset/length slices plus Rust-allocated arrays freed by `sb_out_free` |
 | 3 `stage3_cxx` | Rust via `#[cxx::bridge]` | `rust::Slice<u8>` for the call; result is `rust::Vec<FieldOut>`, freed by its C++ destructor |
-| 4 `stage4_temporal_guard` | Rust via handle table | `{slot, generation, len}`; Rust resolves it to a pointer after checking slot and generation |
+| 4 `stage4_temporal_guard` | Rust via handle table | `{slot, generation, len}`; Rust resolves it to a pointer after checking slot and generation; arrays freed by `sb4_out_free` |
 
 The four bug classes, all in `stage2_naive_ffi/bug_repros/stage2_bug_repros.cpp`
 and each behind its own command-line mode:
@@ -48,11 +48,20 @@ and each behind its own command-line mode:
   Rust's `slice::from_raw_parts` build a slice past the end. The read happens
   inside Rust.
 - (c) Ownership ambiguity. Rust returns an array (`SbOwnedFields`). Nothing in
-  the C struct says who frees it or with which allocator. `std::free` on a Rust
-  allocation, or two frees, is a double free.
+  the C struct says who frees it or with which allocator: passing a Rust
+  allocation to `std::free` is an allocator mismatch, and calling
+  `sb_out_free` twice is a double free (reproduced in `results/bug_repro_c.log`).
 - (d) Panic unwinding across `extern "C"`. A Rust panic that tries to leave an
   `extern "C"` function aborts the process. `catch_unwind` can turn it into an
   error code instead.
+
+Stage 4 addresses (a) and (b) only. Its result arrays are still Rust
+allocations returned as raw pointers in `Sb4Out` and released manually with
+`sb4_out_free` (calling it twice on the same struct is safe because it zeroes
+the fields, but `std::free` on a returned pointer or freeing a copied struct is
+still possible), so (c) is unchanged. Its `extern "C"` functions have no
+`catch_unwind`, so a panic crossing the boundary aborts the process as in
+Stage 2(d).
 
 Scope: single-threaded, strict parser, caps of 4096 bytes per query field,
 1024 headers, 4096 params. Input is bytes, not UTF-8. The fuzzers and parity
@@ -78,8 +87,9 @@ clang++ 18.1.3, 4-core i3-1005G1.
 | Stage 2(b) under ASan | `heap-buffer-overflow`, top frame in Rust | `results/bug_repro_b.log` |
 | Stage 2(c) under ASan | `attempting double-free` | `results/bug_repro_c.log` |
 | Stage 2(d) uncontained panic | exit 134, `panic in a function that cannot unwind` | `results/bug_repro_d_abort.log` |
-| Stage 2(d) contained panic | exit 0, returns 9 (`SB_PARSE_INTERNAL_PANIC`) | `results/bug_repro_d-catch.log` |
+| Stage 2(d) contained panic | exit 0, returns 9 (`SB_PARSE_INTERNAL_PANIC`) | `results/bug_repro_d_catch.log` |
 | Stage 4 stale-handle test, release and ASan+UBSan | PASS, 0 sanitizer errors (`parse_calls=9 stale_rejections=7`) | `results/stage4_stale_*.log` |
+| Stage 4(b) oversized len rejected | PASS: `stage4_stale_test` sets `bogus.len = 4096` on a 30-byte buffer and expects `SB_PARSE_BAD_ARGUMENT`; Rust unit test `oversized_len_is_rejected` (len 9999 over an 18-byte `Vec`) passes | `results/stage4_stale_*.log`, `results/rust_unit_tests.log`, `results/miri.log` |
 | Miri on `rust_core`, `stage2`, `stage4` | PASS, 5 + 4 + 4 tests, 0 UB | `results/miri.log` |
 | Miri on the two ignored Stage 2 UB demos | rejected: dangling reference (use-after-free); dangling reference beyond allocation | `results/miri_ub_demos.log` |
 | Mutation fuzzer, 500,000 inputs, 4 stages each | 0 mismatches, 0 crashes, 222,866,111 bytes, 336,071 OK / 163,929 error, corpus 1,024, 20.6 s | `results/fuzz.log` |
@@ -125,7 +135,7 @@ calls.
 
 Sizes: small 112 bytes, medium 1,467 bytes, large 10,271 bytes.
 
-What the numbers say, and what they do not:
+Notes on the numbers:
 
 - Allocation counts are the stable signal. They were identical in every
   run. Stage 1 allocates 700k/1.4M/2.0M times per 100k parses: three `Parsed`
@@ -133,19 +143,19 @@ What the numbers say, and what they do not:
   stages do 600k/1.2M/1.8M (the `Parsed` vectors plus one boxed array per
   result). `stage4_pooled` skips building `Parsed` in the benchmark, so its
   lower count is not a like-for-like comparison.
-- Latency is noisy on this laptop. Across repeated runs of the same binary
-  the small-input p50 and the ordering of the stages changed each time (an
-  earlier run had stage 4 lowest at every size; this one has stage 1 fastest
-  on small and large). In this run stage 4 is not clearly different from
-  stages 2 and 3 (503 vs 453 vs 512 ns small, 34.4 vs 34.3 vs 34.3 us large).
-  I would not claim any stage is faster than another from this data. The fair
-  claim is that the guard's per-parse register, invalidate and lookup did not
-  show a measurable regression above the noise.
-- `stage4_pooled` registered one handle and reused it, removing the two table
-  writes per parse. Its p50 was lower than stage 4 on medium and large
-  (3,593 vs 3,937 ns, 30,538 vs 34,383 ns) but higher on small (758 vs
-  503 ns). That pattern is consistent with the small-input differences being
-  noise rather than a real effect.
+- Latency is noisy on this laptop (up to ~1.5x run-to-run variance, with the
+  stage order flipping across repeated runs of the same binary). On the 10 KB
+  input, all three Rust stages sit ~50% behind C++ in this run (34.3–34.4 us
+  vs. 22.5 us) despite 200k fewer allocations, though I haven't isolated
+  whether that comes from CPU scaling or actual cost in `rust_core` (e.g.,
+  bounds checks or slice decoding). I wouldn't claim any stage is faster than
+  another from this data—only that the guard's per-parse register, invalidate,
+  and lookup didn't show a regression above the noise.
+- `stage4_pooled` registered one handle and reused it, skipping both the two
+  table writes and `Parsed` construction. Its p50 was lower than stage 4 on
+  medium and large (3,593 vs 3,937 ns, 30,538 vs 34,383 ns) but higher on
+  small (758 vs 503 ns), which points to measurement noise on the small input
+  rather than a real speedup.
 - Peak RSS is flat, 4.4 to 4.7 MB. The slot table is 256 entries, roughly
   12 KB, and does not show at this scale.
 
@@ -203,18 +213,13 @@ unsound no matter which language calls it. The normal Miri run, without
 
 ## What actually went wrong, and limits
 
-These are from building and running this repo, not general advice.
 
-Toolchain on this machine. The Windows side had Visual Studio but no C++ or
-Rust toolchain on PATH, so everything runs in WSL2 Ubuntu 24.04, which had g++
-13.3 and network access. Rust went in through rustup in the user's home, no
-root. clang was not installed and `sudo` asks for a password, so
-`apt-get install` was out. I used `apt-get download` for clang-18, libllvm18,
-libclang-cpp18, libclang-common-18-dev, libclang-rt-18-dev and lld-18, and
-`dpkg-deb -x` into `~/opt/clang18`. The extracted clang++ needs
-`LD_LIBRARY_PATH` pointing at the extracted lib directories;
-`scripts/clang_env.sh` sets it. `cargo-fuzz` would need a separate install and
-is marked NOT RUN.
+Toolchain: I built and ran everything in WSL2 Ubuntu 24.04 (`g++ 13.3.0`,
+`rustc 1.100.1`, nightly `1.102.0` via `rustup`). Since I didn't use `sudo`
+to install system `clang`, I unpacked `clang-18` and its runtime/dev libs
+with `apt-get download` + `dpkg-deb -x` into `~/opt/clang18` and set
+`LD_LIBRARY_PATH` in `scripts/clang_env.sh`. `cargo-fuzz` isn't installed
+here and is marked `NOT RUN`.
 
 Nightly and ASan. Rust-side ASan needs nightly with `-Zsanitizer=address
 -Zbuild-std`. The first build rebuilds std and took about 6 minutes here.
